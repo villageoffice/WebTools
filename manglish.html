@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>മലയാളം ഡോക് – Manglish Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;600&family=Chilanka&family=Manjari:wght@400;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Serif+Malayalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--ink:#1b1f24;--accent:#0b6e4f;--accent-ink:#fff;--line:#d6dbe1;--chrome:#ffffff;--muted:#6b7580;
+  --doc-font:'Noto Sans Malayalam','Manjari',system-ui,sans-serif;--doc-size:20px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Malayalam',sans-serif;display:flex;flex-direction:column}
+button,select,input{font:inherit;color:inherit}
+#top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--chrome);border-bottom:1px solid var(--line);position:relative;z-index:5}
+#title{flex:1;min-width:0;border:1px solid transparent;border-radius:8px;padding:7px 10px;font-size:17px;font-weight:600;background:transparent}
+#title:hover,#title:focus{border-color:var(--line);outline:none;background:#fff}
+.pill{border:0;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer;white-space:nowrap}
+.pill.en{background:#475569}
+.ic{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:17px}
+#menu{position:absolute;right:10px;top:100%;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:6px;min-width:230px;max-height:75vh;overflow:auto}
+#menu[hidden]{display:none}
+#menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:15px}
+#menu button:hover{background:#eef6f2}
+#menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+#tools{display:flex;gap:4px;align-items:center;padding:6px 8px;background:var(--chrome);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+#tools .grp{display:flex;gap:3px;align-items:center;padding-right:6px;margin-right:2px;border-right:1px solid var(--line)}
+#tools button{min-width:36px;height:36px;border:1px solid transparent;background:transparent;border-radius:8px;cursor:pointer;font-size:15px}
+#tools button:hover{background:#eef2f6;border-color:var(--line)}
+#tools button:active{background:#dde7f0}
+#tools select{height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 6px;max-width:150px}
+#tools input[type=color]{width:36px;height:36px;padding:2px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+#findbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 10px;background:#fffbea;border-bottom:1px solid #eadf9b}
+#findbar[hidden]{display:none}
+#findbar input{flex:1 1 130px;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:8px}
+#findbar button{padding:7px 11px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer}
+main{flex:1;overflow:auto;padding:18px 10px 60px;-webkit-overflow-scrolling:touch}
+.page{max-width:860px;min-height:70vh;margin:0 auto;background:#fff;padding:36px 44px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.12),0 8px 24px rgba(0,0,0,.06);outline:none;
+  font-family:var(--doc-font);font-size:var(--doc-size);line-height:1.9;word-wrap:break-word;overflow-wrap:anywhere}
+.page p{margin:0 0 .55em}
+.page h1{font-size:1.7em;margin:.5em 0 .3em;line-height:1.5}
+.page h2{font-size:1.4em;margin:.5em 0 .3em;line-height:1.5}
+.page h3{font-size:1.15em;margin:.5em 0 .3em;line-height:1.5}
+.page table{border-collapse:collapse;width:100%;margin:.6em 0}
+.page td,.page th{border:1px solid #9aa4af;padding:6px 8px;min-width:50px;vertical-align:top}
+.page a{color:#0b57d0}
+.page.empty::before{content:attr(data-ph);color:#9aa3ad;position:absolute;pointer-events:none}
+#status{display:flex;justify-content:space-between;gap:10px;padding:6px 12px;background:var(--chrome);border-top:1px solid var(--line);font-size:13px;color:var(--muted);padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+dialog{border:0;border-radius:14px;padding:0;max-width:min(640px,94vw);width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.db{padding:12px 16px;max-height:70vh;overflow:auto}
+.db table{width:100%;border-collapse:collapse;font-size:15px}
+.db td,.db th{padding:6px 8px;border-bottom:1px solid #edf0f3;text-align:left}
+.db .ml{font-family:'Noto Sans Malayalam',sans-serif;font-size:17px}
+.db ul{padding-left:20px;margin:8px 0}
+.db li{margin:4px 0}
+.docrow{display:flex;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.docrow .n{flex:1;min-width:0;cursor:pointer}
+.docrow .n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.docrow .n small{color:var(--muted)}
+.docrow button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
+.docrow.cur{border-color:var(--accent);background:#f1faf6}
+#toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
+#toast.on{opacity:.95}
+@media (max-width:640px){.page{padding:20px 16px}main{padding:10px 6px 60px}}
+@media print{
+  body{background:#fff;display:block}
+  #top,#tools,#findbar,#status,#toast{display:none!important}
+  main{padding:0;overflow:visible}
+  .page{box-shadow:none;max-width:none;padding:0;border-radius:0;min-height:0}
+}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <input id="title" value="" placeholder="രേഖയുടെ പേര്" aria-label="Document title">
+  <button id="modeBtn" class="pill" title="Malayalam / English (Ctrl+M)">മലയാളം</button>
+  <button id="menuBtn" class="ic" aria-label="Menu">☰</button>
+  <div id="menu" hidden>
+    <button data-act="new">➕ പുതിയ രേഖ</button>
+    <button data-act="open">📂 രേഖകൾ തുറക്കുക</button>
+    <button data-act="import">⬆ ഫയൽ ഇമ്പോർട്ട് (.txt/.html)</button>
+    <hr>
+    <button data-act="doc">⬇ Word (.doc) ആയി ഡൗൺലോഡ്</button>
+    <button data-act="txt">⬇ Text (.txt)</button>
+    <button data-act="html">⬇ HTML (.html)</button>
+    <button data-act="print">🖨 Print / PDF</button>
+    <button data-act="copy">📋 മുഴുവൻ കോപ്പി</button>
+    <hr>
+    <button data-act="find">🔎 Find &amp; Replace</button>
+    <button data-act="convert">Aമ Manglish → മലയാളം (തിരഞ്ഞെടുത്തത്)</button>
+    <button data-act="help">❓ ടൈപ്പിംഗ് സഹായി</button>
+    <hr>
+    <button data-act="delete">🗑 ഈ രേഖ ഡിലീറ്റ്</button>
+  </div>
+</header>
+
+<div id="tools">
+  <div class="grp">
+    <button data-cmd="undo" title="Undo">↶</button>
+    <button data-cmd="redo" title="Redo">↷</button>
+  </div>
+  <div class="grp">
+    <select id="blockSel" title="Style">
+      <option value="p">സാധാരണ</option>
+      <option value="h1">തലക്കെട്ട് 1</option>
+      <option value="h2">തലക്കെട്ട് 2</option>
+      <option value="h3">തലക്കെട്ട് 3</option>
+      <option value="blockquote">ഉദ്ധരണി</option>
+    </select>
+    <select id="fontSel" title="Font">
+      <option value="'Noto Sans Malayalam',sans-serif">Noto Sans</option>
+      <option value="'Noto Serif Malayalam',serif">Noto Serif</option>
+      <option value="'Manjari',sans-serif">Manjari</option>
+      <option value="'Anek Malayalam',sans-serif">Anek</option>
+      <option value="'Chilanka',cursive">Chilanka</option>
+      <option value="Arial,sans-serif">Arial</option>
+      <option value="'Times New Roman',serif">Times</option>
+    </select>
+    <select id="sizeSel" title="Size">
+      <option>12</option><option>14</option><option>16</option><option>18</option><option selected>20</option><option>24</option><option>28</option><option>32</option><option>40</option><option>56</option>
+    </select>
+  </div>
+  <div class="grp">
+    <button data-cmd="bold" title="Bold"><b>B</b></button>
+    <button data-cmd="italic" title="Italic"><i>I</i></button>
+    <button data-cmd="underline" title="Underline"><u>U</u></button>
+    <button data-cmd="strikeThrough" title="Strike"><s>S</s></button>
+    <input type="color" id="foreCol" value="#000000" title="Text colour">
+    <input type="color" id="backCol" value="#ffff00" title="Highlight">
+  </div>
+  <div class="grp">
+    <button data-cmd="justifyLeft" title="Left">⯇≡</button>
+    <button data-cmd="justifyCenter" title="Center">≡</button>
+    <button data-cmd="justifyRight" title="Right">≡⯈</button>
+    <button data-cmd="justifyFull" title="Justify">☰</button>
+  </div>
+  <div class="grp">
+    <button data-cmd="insertUnorderedList" title="Bullets">•≡</button>
+    <button data-cmd="insertOrderedList" title="Numbers">1.</button>
+    <button data-cmd="outdent" title="Outdent">⇤</button>
+    <button data-cmd="indent" title="Indent">⇥</button>
+  </div>
+  <div class="grp">
+    <button data-x="link" title="Link">🔗</button>
+    <button data-x="table" title="Table">▦</button>
+    <button data-cmd="insertHorizontalRule" title="Line">―</button>
+    <button data-x="date" title="Date">📅</button>
+    <button data-cmd="removeFormat" title="Clear formatting">⌫</button>
+  </div>
+  <div class="grp" style="border:0">
+    <button data-act="convert" title="Manglish → മലയാളം">Aമ</button>
+    <button data-act="find" title="Find & Replace">🔎</button>
+  </div>
+</div>
+
+<div id="findbar" hidden>
+  <input id="fq" placeholder="തിരയുക">
+  <input id="fr" placeholder="മാറ്റി എഴുതുക">
+  <button id="fNext">അടുത്തത്</button>
+  <button id="fOne">Replace</button>
+  <button id="fAll">Replace all</button>
+  <button id="fClose">✕</button>
+  <span id="fMsg" style="font-size:13px;color:#7a6a00"></span>
+</div>
+
+<main>
+  <div id="editor" class="page empty" contenteditable="true" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" data-ph="ഇവിടെ Manglish-ൽ ടൈപ്പ് ചെയ്യൂ… (ഉദാ: namaskaram)"><p><br></p></div>
+</main>
+
+<footer id="status"><span id="wc"></span><span id="ms"></span></footer>
+<div id="toast"></div>
+<input type="file" id="fileIn" accept=".txt,.html,.htm,text/plain,text/html" hidden>
+
+<dialog id="dlgOpen">
+  <div class="dh"><span>എന്റെ രേഖകൾ</span><button class="ic" onclick="this.closest('dialog').close()">✕</button></div>
+  <div class="db" id="docList"></div>
+</dialog>
+
+<dialog id="dlgHelp">
+  <div class="dh"><span>ടൈപ്പിംഗ് സഹായി</span><button class="ic" onclick="this.closest('dialog').close()">✕</button></div>
+  <div class="db">
+    <p>Roman അക്ഷരങ്ങൾ ടൈപ്പ് ചെയ്യുമ്പോൾ തന്നെ മലയാളമാകും. <b>Ctrl+M</b> അല്ലെങ്കിൽ മുകളിലെ ബട്ടൺ കൊണ്ട് മലയാളം/English മാറ്റാം.</p>
+    <table id="helpTbl"><tr><th>ടൈപ്പ്</th><th>ഫലം</th></tr></table>
+    <ul>
+      <li>വലിയ അക്ഷരം: <b>T Th D Dh N L R S</b> → ട ഠ ഡ ഢ ണ ള റ ശ; <b>A E I O U</b> → ആ ഏ ഈ ഓ ഊ</li>
+      <li><b>aa ee oo ai au</b> → ാ ീ ൂ ൈ ൗ; <b>e E o O</b> → െ േ ൊ ോ</li>
+      <li><b>t th thh</b> → ട ത ഥ; <b>d dh</b> → ദ ധ; <b>kh gh ch sh zh ph bh</b> → ഖ ഘ ച ഷ ഴ ഫ ഭ</li>
+      <li><b>ng nj nk nt nth nch rr ksh</b> → ങ ഞ ങ്ക ന്റ ന്ത ഞ്ച റ്റ ക്ഷ; <b>NT</b> → ണ്ട (kaNTu), <b>nd</b> → ന്ദ</li>
+      <li>വാക്കിന്റെ അവസാനം <b>n r l L N</b> → ൻ ർ ൽ ൾ ൺ; <b>m</b> → ം (സ്വരത്തിന് ശേഷം)</li>
+      <li><b>M</b> → ം, <b>H</b> → ഃ, <b>_</b> → അക്ഷരങ്ങൾ വേർതിരിക്കാൻ</li>
+      <li>Backspace ഓരോ roman അക്ഷരമായി മായ്ക്കും (വാക്ക് തീരുന്നതുവരെ)</li>
+      <li>ഫോണിൽ കീബോർഡ് പ്രെഡിക്ഷൻ കാരണം live ആയി മാറിയില്ലെങ്കിൽ സ്പേസ് അടിക്കുമ്പോൾ വാക്ക് മാറും</li>
+    </ul>
+  </div>
+</dialog>
+
+<script>
+/*TRANSLIT_START*/
+const TL=(()=>{
+  const V={
+    'a':['അ',''],'aa':['ആ','ാ'],'A':['ആ','ാ'],
+    'i':['ഇ','ി'],'ee':['ഈ','ീ'],'ii':['ഈ','ീ'],'I':['ഈ','ീ'],
+    'u':['ഉ','ു'],'oo':['ഊ','ൂ'],'uu':['ഊ','ൂ'],'U':['ഊ','ൂ'],
+    'e':['എ','െ'],'E':['ഏ','േ'],'ae':['ഏ','േ'],
+    'ai':['ഐ','ൈ'],
+    'o':['ഒ','ൊ'],'O':['ഓ','ോ'],
+    'au':['ഔ','ൗ'],'ou':['ഔ','ൗ']
+  };
+  const C={
+    k:'ക',kh:'ഖ',g:'ഗ',gh:'ഘ',ng:'ങ',
+    c:'ച',ch:'ച',chh:'ഛ',j:'ജ',jh:'ഝ',nj:'ഞ',nch:'ഞ്ച',
+    T:'ട',t:'ട',Th:'ഠ',D:'ഡ',d:'ദ',Dh:'ഢ',N:'ണ',
+    n:'ന',th:'ത',thh:'ഥ',dh:'ധ',
+    p:'പ',ph:'ഫ',f:'ഫ',b:'ബ',bh:'ഭ',m:'മ',
+    y:'യ',r:'ര',R:'റ',l:'ല',L:'ള',v:'വ',w:'വ',
+    zh:'ഴ',sh:'ഷ',S:'ശ',s:'സ',h:'ഹ',z:'സ',q:'ക',x:'ക്സ',
+    rr:'റ്റ',nk:'ങ്ക',nt:'ന്റ',nth:'ന്ത',
+    ksh:'ക്ഷ',tth:'ത്ത'
+  };
+  const CHILLU={n:'ൻ',r:'ർ',l:'ൽ',L:'ൾ',N:'ൺ'};
+  const ENT={};
+  for(const k in V) ENT[k]={t:'v',i:V[k][0],s:V[k][1]};
+  for(const k in C) ENT[k]={t:'c',v:C[k]};
+  ENT['M']={t:'s',v:'ം'};
+  ENT['H']={t:'s',v:'ഃ'};
+  ENT['_']={t:'z'};
+  function tr(buf){
+    const toks=[];let i=0;
+    while(i<buf.length){
+      let hit=null;
+      for(let len=3;len>=1&&!hit;len--){
+        const k=buf.substr(i,len);
+        if(k.length<len) continue;
+        let e=ENT[k];
+        if(!e&&len===1) e=ENT[k.toLowerCase()];
+        if(e){hit=Object.assign({k:k},e);i+=len;}
+      }
+      if(!hit){hit={k:buf[i],t:'x'};i++;}
+      toks.push(hit);
+    }
+    let out='',pend=false;
+    for(let j=0;j<toks.length;j++){
+      const t=toks[j],prev=toks[j-1],next=toks[j+1],last=j===toks.length-1;
+      if(t.t==='v'){
+        if(pend){out+=t.s;pend=false;}else out+=t.i;
+      }else if(t.t==='c'){
+        if(pend) out+='്';
+        if(t.k==='r'&&prev&&prev.t==='v'&&next&&next.t==='c'&&next.k!=='y'&&next.k!=='r'){
+          out+='ർ';pend=false;continue;
+        }
+        if(last&&prev&&prev.t==='v'){
+          if(t.k==='m'){out+='ം';pend=false;continue;}
+          if(CHILLU[t.k]){out+=CHILLU[t.k];pend=false;continue;}
+        }
+        out+=t.v;pend=true;
+      }else if(t.t==='s'){
+        out+=t.v;pend=false;
+      }else if(t.t==='z'){
+        if(pend){out+='്';pend=false;}
+      }else{
+        if(pend){out+='്';pend=false;}
+        out+=t.k;
+      }
+    }
+    if(pend) out+='്';
+    return out;
+  }
+  return {tr:tr};
+})();
+/*TRANSLIT_END*/
+
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const ed=$('#editor');
+const tr=TL.tr;
+
+/* ---------- helpers ---------- */
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1600);}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* ---------- Manglish live typing ---------- */
+let mode='ml',buf='',lastLen=0,busy=false,expect=null;
+function commit(){buf='';lastLen=0;expect=null;}
+function setMode(m){
+  mode=m;commit();
+  const b=$('#modeBtn');
+  b.textContent=m==='ml'?'മലയാളം':'English';
+  b.classList.toggle('en',m!=='ml');
+  $('#ms').textContent=m==='ml'?'മലയാളം ടൈപ്പിംഗ് ഓൺ (Ctrl+M)':'English mode (Ctrl+M)';
+}
+function replaceLast(out){
+  const sel=getSelection();
+  if(!sel.rangeCount) return false;
+  const r=sel.getRangeAt(0);
+  if(lastLen>0){
+    const n=r.startContainer,o=r.startOffset;
+    if(!r.collapsed||n.nodeType!==3||o<lastLen||!ed.contains(n)) return false;
+    const rr=document.createRange();
+    rr.setStart(n,o-lastLen);rr.setEnd(n,o);
+    sel.removeAllRanges();sel.addRange(rr);
+  }
+  busy=true;
+  try{
+    if(out==='') document.execCommand('delete');
+    else document.execCommand('insertText',false,out);
+  }finally{busy=false;}
+  lastLen=out.length;
+  const s2=getSelection();
+  expect=s2.rangeCount?{n:s2.focusNode,o:s2.focusOffset}:null;
+  return true;
+}
+ed.addEventListener('beforeinput',e=>{
+  if(busy||mode!=='ml') return;
+  const t=e.inputType;
+  if(t==='insertText'&&e.data&&e.data.length===1&&/[A-Za-z_]/.test(e.data)){
+    if(!e.cancelable) return; // phone keyboard composition → handled on word end
+    e.preventDefault();
+    let nb=buf+e.data;
+    if(!replaceLast(tr(nb))){commit();nb=e.data;replaceLast(tr(nb));}
+    buf=nb;
+    return;
+  }
+  if(t==='deleteContentBackward'&&buf.length&&e.cancelable){
+    e.preventDefault();
+    const nb=buf.slice(0,-1);
+    if(!replaceLast(tr(nb))){commit();document.execCommand('delete');return;}
+    buf=nb;
+    return;
+  }
+  commit();
+});
+/* fallback for keyboards that compose words (Android predictive keyboards) */
+function fallbackConvert(){
+  if(mode!=='ml'||busy) return;
+  const sel=getSelection();
+  if(!sel.rangeCount||!sel.isCollapsed) return;
+  const n=sel.anchorNode,o=sel.anchorOffset;
+  if(!n||n.nodeType!==3||!ed.contains(n)) return;
+  const txt=n.data.slice(0,o);
+  const m=/([A-Za-z_]+)([\s\u00a0.,;:!?)"'\]]?)$/.exec(txt);
+  if(!m) return;
+  const out=tr(m[1])+m[2];
+  const rr=document.createRange();
+  rr.setStart(n,o-m[0].length);rr.setEnd(n,o);
+  sel.removeAllRanges();sel.addRange(rr);
+  busy=true;
+  try{document.execCommand('insertText',false,out);}finally{busy=false;}
+  commit();
+}
+ed.addEventListener('compositionend',()=>setTimeout(fallbackConvert,0));
+ed.addEventListener('input',e=>{
+  if(!busy&&!e.isComposing&&e.inputType==='insertText'&&e.data&&!/[A-Za-z_]/.test(e.data)) fallbackConvert();
+  changed();
+});
+ed.addEventListener('blur',commit);
+
+/* ---------- selection save/restore for toolbar ---------- */
+let saved=null;
+document.addEventListener('selectionchange',()=>{
+  const s=getSelection();
+  if(s.rangeCount&&ed.contains(s.anchorNode)) saved=s.getRangeAt(0).cloneRange();
+  if(busy||!expect) return;
+  if(!s.rangeCount||s.focusNode!==expect.n||s.focusOffset!==expect.o) commit();
+});
+function restore(){
+  ed.focus();
+  if(saved){const s=getSelection();s.removeAllRanges();s.addRange(saved);}
+}
+function exec(c,v){
+  restore();commit();
+  document.execCommand(c,false,v==null?null:v);
+  changed();
+}
+
+/* ---------- toolbar ---------- */
+document.execCommand('defaultParagraphSeparator',false,'p');
+try{document.execCommand('styleWithCSS',false,true);}catch(_){}
+$('#tools').addEventListener('mousedown',e=>{
+  if(e.target.closest('button')) e.preventDefault();
+});
+$('#tools').addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b) return;
+  if(b.dataset.cmd){exec(b.dataset.cmd);return;}
+  const x=b.dataset.x;
+  if(x==='link'){
+    restore();
+    const u=prompt('Link URL','https://');
+    if(u) exec('createLink',u);
+  }else if(x==='table'){
+    const v=prompt('Rows x Columns','3x3');
+    if(!v) return;
+    const m=/(\d+)\s*[x×,]\s*(\d+)/i.exec(v);
+    if(!m) return;
+    const r=Math.min(+m[1],30),c=Math.min(+m[2],12);
+    let h='<table>';
+    for(let i=0;i<r;i++){h+='<tr>';for(let j=0;j<c;j++) h+='<td><br></td>';h+='</tr>';}
+    h+='</table><p><br></p>';
+    exec('insertHTML',h);
+  }else if(x==='date'){
+    exec('insertText',new Date().toLocaleDateString('en-GB'));
+  }else if(b.dataset.act){
+    act(b.dataset.act);
+  }
+});
+$('#blockSel').addEventListener('change',e=>{exec('formatBlock','<'+e.target.value+'>');});
+$('#fontSel').addEventListener('change',e=>{
+  restore();
+  if(getSelection().isCollapsed){
+    ed.style.setProperty('--doc-font',e.target.value);
+    changed();
+  }else exec('fontName',e.target.value);
+});
+$('#sizeSel').addEventListener('change',e=>{
+  restore();
+  const px=e.target.value;
+  if(getSelection().isCollapsed){
+    ed.style.setProperty('--doc-size',px+'px');
+    changed();return;
+  }
+  commit();
+  document.execCommand('styleWithCSS',false,false);
+  document.execCommand('fontSize',false,'7');
+  document.execCommand('styleWithCSS',false,true);
+  ed.querySelectorAll('font[size="7"]').forEach(f=>{
+    const s=document.createElement('span');
+    s.style.fontSize=px+'px';
+    while(f.firstChild) s.appendChild(f.firstChild);
+    f.replaceWith(s);
+  });
+  changed();
+});
+$('#foreCol').addEventListener('input',e=>exec('foreColor',e.target.value));
+$('#backCol').addEventListener('input',e=>exec('hiliteColor',e.target.value));
+
+/* ---------- convert selection / whole doc ---------- */
+function convertText(s){return s.replace(/[A-Za-z_]+/g,w=>tr(w));}
+function convertSelection(){
+  restore();commit();
+  const sel=getSelection();
+  if(sel.rangeCount&&!sel.isCollapsed){
+    const t=sel.toString();
+    document.execCommand('insertText',false,convertText(t));
+    toast('മാറ്റി');
+  }else{
+    if(!confirm('ഒന്നും തിരഞ്ഞെടുത്തിട്ടില്ല. മുഴുവൻ രേഖയിലെ Roman വാക്കുകളും മലയാളമാക്കണോ?')) return;
+    const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);
+    const nodes=[];while(w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(n=>{n.data=convertText(n.data);});
+    toast('മുഴുവൻ മാറ്റി');
+  }
+  changed();
+}
+
+/* ---------- find & replace ---------- */
+function rx(){
+  const q=$('#fq').value;
+  if(!q) return null;
+  return new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+}
+$('#fNext').onclick=()=>{
+  const q=$('#fq').value;if(!q) return;
+  const ok=window.find(q,false,false,true,false,false,false);
+  $('#fMsg').textContent=ok?'':'കണ്ടില്ല';
+};
+$('#fOne').onclick=()=>{
+  const q=$('#fq').value;if(!q) return;
+  const s=getSelection();
+  if(s.rangeCount&&s.toString().toLowerCase()===q.toLowerCase()&&ed.contains(s.anchorNode)){
+    document.execCommand('insertText',false,$('#fr').value);changed();
+  }
+  window.find(q,false,false,true,false,false,false);
+};
+$('#fAll').onclick=()=>{
+  const re=rx();if(!re) return;
+  const rep=$('#fr').value;let n=0;
+  const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);
+  const nodes=[];while(w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(t=>{t.data=t.data.replace(re,()=>{n++;return rep;});});
+  $('#fMsg').textContent=n+' മാറ്റി';changed();
+};
+$('#fClose').onclick=()=>{$('#findbar').hidden=true;};
+
+/* ---------- documents (localStorage) ---------- */
+const KEY='mld.docs.v1',CUR='mld.cur.v1';
+let docs={},cur=null;
+try{docs=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(_){docs={};}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(docs));localStorage.setItem(CUR,cur);}catch(_){toast('Save ചെയ്യാനായില്ല (storage full?)');}}
+function newDoc(){
+  const id='d'+Date.now();
+  docs[id]={title:'പേരില്ലാത്ത രേഖ',html:'<p><br></p>',font:'',size:'',updated:Date.now()};
+  cur=id;loadDoc(id);persist();
+}
+function loadDoc(id){
+  const d=docs[id];if(!d) return newDoc();
+  cur=id;commit();
+  ed.innerHTML=d.html||'<p><br></p>';
+  $('#title').value=d.title||'';
+  document.title=(d.title||'രേഖ')+' – മലയാളം ഡോക്';
+  ed.style.removeProperty('--doc-font');ed.style.removeProperty('--doc-size');
+  if(d.font) ed.style.setProperty('--doc-font',d.font);
+  if(d.size) ed.style.setProperty('--doc-size',d.size);
+  $('#sizeSel').value=(d.size||'20px').replace('px','');
+  updateStats();
+  persist();
+}
+let saveT;
+function changed(){
+  updateStats();
+  clearTimeout(saveT);
+  saveT=setTimeout(saveNow,500);
+}
+function saveNow(){
+  if(!cur||!docs[cur]) return;
+  docs[cur].html=ed.innerHTML;
+  docs[cur].title=$('#title').value||'പേരില്ലാത്ത രേഖ';
+  docs[cur].font=ed.style.getPropertyValue('--doc-font');
+  docs[cur].size=ed.style.getPropertyValue('--doc-size');
+  docs[cur].updated=Date.now();
+  persist();
+}
+function updateStats(){
+  const t=ed.innerText.replace(/\u00a0/g,' ').trim();
+  const words=t?t.split(/\s+/).filter(Boolean).length:0;
+  $('#wc').textContent=words+' വാക്ക് · '+t.replace(/\s/g,'').length+' അക്ഷരം';
+  ed.classList.toggle('empty',!t&&!ed.querySelector('table,img,hr'));
+}
+$('#title').addEventListener('input',()=>{document.title=$('#title').value+' – മലയാളം ഡോക്';changed();});
+function renderList(){
+  const box=$('#docList');box.innerHTML='';
+  Object.keys(docs).sort((a,b)=>docs[b].updated-docs[a].updated).forEach(id=>{
+    const d=docs[id];
+    const row=document.createElement('div');
+    row.className='docrow'+(id===cur?' cur':'');
+    row.innerHTML='<div class="n"><b>'+esc(d.title||'')+'</b><small>'+new Date(d.updated).toLocaleString('en-GB')+'</small></div><button>🗑</button>';
+    row.querySelector('.n').onclick=()=>{saveNow();loadDoc(id);$('#dlgOpen').close();};
+    row.querySelector('button').onclick=()=>{
+      if(!confirm('"'+(d.title||'')+'" ഡിലീറ്റ് ചെയ്യണോ?')) return;
+      delete docs[id];
+      if(id===cur){const k=Object.keys(docs)[0];if(k) loadDoc(k);else newDoc();}
+      persist();renderList();
+    };
+    box.appendChild(row);
+  });
+}
+
+/* ---------- export / import ---------- */
+function fname(ext){return (($('#title').value||'document').replace(/[\\/:*?"<>|]/g,'_').trim()||'document')+'.'+ext;}
+function download(name,mime,content){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type:mime}));
+  a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);
+}
+function fullHtml(word){
+  const f=ed.style.getPropertyValue('--doc-font')||"'Noto Sans Malayalam',sans-serif";
+  const z=ed.style.getPropertyValue('--doc-size')||'20px';
+  const ns=word?" xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'":'';
+  return '<!DOCTYPE html><html'+ns+'><head><meta charset="utf-8"><title>'+esc($('#title').value)+'</title><style>body{font-family:'+f+';font-size:'+z+';line-height:1.8}table{border-collapse:collapse}td,th{border:1px solid #888;padding:4px 6px}</style></head><body>'+ed.innerHTML+'</body></html>';
+}
+$('#fileIn').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    saveNow();newDoc();
+    const t=String(rd.result);
+    if(/\.html?$/i.test(f.name)){
+      const m=/<body[^>]*>([\s\S]*)<\/body>/i.exec(t);
+      ed.innerHTML=m?m[1]:t;
+    }else{
+      ed.innerHTML=t.split(/\r?\n/).map(l=>'<p>'+(esc(l)||'<br>')+'</p>').join('');
+    }
+    $('#title').value=f.name.replace(/\.[^.]+$/,'');
+    changed();
+  };
+  rd.readAsText(f);
+  e.target.value='';
+});
+
+/* ---------- menu actions ---------- */
+function act(a){
+  $('#menu').hidden=true;
+  switch(a){
+    case 'new':saveNow();newDoc();ed.focus();break;
+    case 'open':saveNow();renderList();$('#dlgOpen').showModal();break;
+    case 'import':$('#fileIn').click();break;
+    case 'doc':download(fname('doc'),'application/msword',fullHtml(true));break;
+    case 'txt':download(fname('txt'),'text/plain;charset=utf-8',ed.innerText);break;
+    case 'html':download(fname('html'),'text/html;charset=utf-8',fullHtml(false));break;
+    case 'print':window.print();break;
+    case 'copy':
+      (navigator.clipboard?navigator.clipboard.writeText(ed.innerText):Promise.reject()).then(()=>toast('കോപ്പി ചെയ്തു'),()=>{
+        const r=document.createRange();r.selectNodeContents(ed);const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');toast('കോപ്പി ചെയ്തു');});
+      break;
+    case 'find':$('#findbar').hidden=false;$('#fq').focus();break;
+    case 'convert':convertSelection();break;
+    case 'help':$('#dlgHelp').showModal();break;
+    case 'delete':
+      if(!confirm('ഈ രേഖ ഡിലീറ്റ് ചെയ്യണോ?')) break;
+      delete docs[cur];
+      {const k=Object.keys(docs)[0];if(k) loadDoc(k);else newDoc();}
+      persist();break;
+  }
+}
+$('#menu').addEventListener('click',e=>{const b=e.target.closest('button');if(b) act(b.dataset.act);});
+$('#menuBtn').addEventListener('click',e=>{e.stopPropagation();$('#menu').hidden=!$('#menu').hidden;});
+document.addEventListener('click',e=>{if(!e.target.closest('#menu')&&e.target!==$('#menuBtn')) $('#menu').hidden=true;});
+$('#modeBtn').addEventListener('mousedown',e=>e.preventDefault());
+$('#modeBtn').addEventListener('click',()=>{setMode(mode==='ml'?'en':'ml');ed.focus();});
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if((e.ctrlKey||e.metaKey)&&k==='m'){e.preventDefault();setMode(mode==='ml'?'en':'ml');}
+  else if((e.ctrlKey||e.metaKey)&&k==='s'){e.preventDefault();saveNow();toast('സേവ് ചെയ്തു');}
+  else if((e.ctrlKey||e.metaKey)&&k==='f'&&document.activeElement===ed){e.preventDefault();act('find');}
+  else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)) commit();
+});
+ed.addEventListener('mousedown',commit);
+ed.addEventListener('paste',commit);
+window.addEventListener('beforeunload',saveNow);
+document.addEventListener('visibilitychange',()=>{if(document.hidden) saveNow();});
+
+/* ---------- help table (live examples) ---------- */
+(function(){
+  const ex=['namaskaaram','malayaaLam','kEraLam','njaan','ente','avan','avar','ellaavarkkum','ammayute','pusthakam','vidyaalayam','kuttikaL','ippOL','snEham','nandi','kaNTu','bandham','dhanyavaadam','kOzhi','orumicchu','DOkTar'];
+  const t=$('#helpTbl');
+  ex.forEach(w=>{
+    const r=t.insertRow();
+    r.insertCell().textContent=w;
+    const c=r.insertCell();c.className='ml';c.textContent=tr(w);
+  });
+})();
+
+/* ---------- init ---------- */
+setMode('ml');
+const last=(()=>{try{return localStorage.getItem(CUR);}catch(_){return null;}})();
+if(last&&docs[last]) loadDoc(last);
+else if(Object.keys(docs).length) loadDoc(Object.keys(docs)[0]);
+else newDoc();
+ed.focus();
+})();
+</script>
+</body>
+</html>
